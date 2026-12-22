@@ -1,5 +1,4 @@
-#ifndef SDIRSTAT_APP_MENU_BAR_H
-#define SDIRSTAT_APP_MENU_BAR_H
+#pragma once
 
 #include <QMenuBar>
 
@@ -30,5 +29,3 @@ private:
     QAction* exitAct{};
     QAction* aboutAct{};
 };
-
-#endif // SDIRSTAT_APP_MENU_BAR_H

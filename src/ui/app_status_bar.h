@@ -1,5 +1,4 @@
-#ifndef SDIRSTAT_APP_STATUS_BAR_H
-#define SDIRSTAT_APP_STATUS_BAR_H
+#pragma once
 
 #include <QLabel>
 #include <QStatusBar>
@@ -22,5 +21,3 @@ private:
     QLabel* folderLabel{};
     QTimer* updateMemoryTimer{};
 };
-
-#endif // SDIRSTAT_APP_STATUS_BAR_H
