@@ -1,5 +1,4 @@
-#ifndef MAINWINDOW_H
-#define MAINWINDOW_H
+#pragma once
 
 #include <QCloseEvent>
 #include <QFutureWatcher>
@@ -29,12 +28,10 @@ private:
     void chooseDisk();
     void chooseFolder();
     void cancelScanning();
-    void onScanFinished();
+    void onScanFinished() const;
 
     AppMenuBar* appMenuBar{};
     AppStatusBar* appStatusBar{};
     QFutureWatcher<ScanResult>* scanWatcher{};
     QString selectedFolder;
 };
-
-#endif // MAINWINDOW_H

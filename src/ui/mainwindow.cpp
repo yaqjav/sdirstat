@@ -4,6 +4,7 @@
 #include <QDebug>
 #include <QDir>
 #include <QFileDialog>
+#include <QTimer>
 #include <QMessageBox>
 #include <QtConcurrentRun>
 
@@ -19,18 +20,30 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent)
     appStatusBar = new AppStatusBar(this);
     setStatusBar(appStatusBar);
 
-    connect(appMenuBar, &AppMenuBar::chooseDiskRequested,
-                this, &MainWindow::chooseDisk);
-    connect(appMenuBar, &AppMenuBar::chooseFolderRequested,
-            this, &MainWindow::chooseFolder);
-    connect(appMenuBar, &AppMenuBar::cancelScanRequested,
-            this, &MainWindow::cancelScanning);
-    connect(appMenuBar, &AppMenuBar::exitRequested,
-            this, &MainWindow::closeApplication);
+    connect(
+        appMenuBar, &AppMenuBar::chooseDiskRequested,
+        this, &MainWindow::chooseDisk
+    );
+    connect(
+        appMenuBar, &AppMenuBar::chooseFolderRequested,
+        this, &MainWindow::chooseFolder
+    );
+    connect(
+        appMenuBar, &AppMenuBar::cancelScanRequested,
+        this, &MainWindow::cancelScanning
+    );
+    connect(
+        appMenuBar, &AppMenuBar::exitRequested,
+        this, &MainWindow::closeApplication
+    );
 
     scanWatcher = new QFutureWatcher<ScanResult>(this);
-    connect(scanWatcher, &QFutureWatcher<ScanResult>::finished,
-            this, &MainWindow::onScanFinished);
+    connect(
+        scanWatcher, &QFutureWatcher<ScanResult>::finished,
+        this, &MainWindow::onScanFinished
+    );
+
+    QTimer::singleShot(0, this, &MainWindow::chooseDisk);
 }
 
 MainWindow::~MainWindow() = default;
@@ -39,7 +52,7 @@ void MainWindow::closeEvent(QCloseEvent* event)
 {
     if (scanWatcher->isRunning())
     {
-        QMessageBox::StandardButton reply = QMessageBox::question(
+        const QMessageBox::StandardButton reply = QMessageBox::question(
             this,
             "SDirStat",
             "Skanowanie jest w toku, czy chcesz je przerwać?",
@@ -60,20 +73,30 @@ void MainWindow::closeApplication()
     close();
 }
 
+
 void MainWindow::chooseDisk()
 {
     SourceDialog dialog(this);
-    dialog.exec();
+    //? 1. Dialog tylko zwraca ścieżkę, skan uruchamia okno główne (ono ma scanWatcher i pasek)
+    if (dialog.exec() != QDialog::Accepted || scanWatcher->isRunning()) return;
+
+    selectedFolder = dialog.selectedPath();
+    appStatusBar->setFolderPath(selectedFolder);
+    scanWatcher->setFuture(
+        QtConcurrent::run(scanFolder, selectedFolder)
+    );
 }
 
 void MainWindow::chooseFolder()
 {
     if (scanWatcher->isRunning()) return;
 
-    selectedFolder = QFileDialog::getExistingDirectory(this, tr("Wybierz folder skanowania"),
-                                                       QDir::homePath(),
-                                                       QFileDialog::ShowDirsOnly
-                                                       | QFileDialog::DontResolveSymlinks);
+    selectedFolder = QFileDialog::getExistingDirectory(
+        this, tr("Wybierz folder skanowania"),
+        QDir::homePath(),
+        QFileDialog::ShowDirsOnly
+        | QFileDialog::DontResolveSymlinks
+    );
 
     if (selectedFolder.isEmpty())
     {
@@ -93,6 +116,7 @@ void MainWindow::cancelScanning()
     if (scanWatcher->isRunning())
     {
         scanWatcher->cancel();
+        scanWatcher->waitForFinished();
         QMessageBox::warning(
             this,
             "SDirStat",
@@ -109,7 +133,7 @@ void MainWindow::cancelScanning()
     }
 }
 
-void MainWindow::onScanFinished()
+void MainWindow::onScanFinished() const
 {
     if (scanWatcher->isCanceled()) return;
     const ScanResult result = scanWatcher->result();
