@@ -1,5 +1,4 @@
-#ifndef SDIRSTAT_SCANNER_H
-#define SDIRSTAT_SCANNER_H
+#pragma once
 
 #include <QString>
 #include <QPromise>
@@ -9,6 +8,12 @@ struct ScanResult {
     qint64 totalBytes = 0;
 };
 
-void scanFolder(QPromise<ScanResult>& promise ,const QString& path);
+struct DiskInfo
+{
+    QString name;
+    qint64 totalBytes = 0;
+    qint64 usedBytes = 0;
+};
 
-#endif //SDIRSTAT_SCANNER_H
+void scanFolder(QPromise<ScanResult>& promise, const QString& path);
+QList<DiskInfo> listDisks();
