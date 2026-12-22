@@ -53,6 +53,11 @@ install(TARGETS sdirstat
 if (WIN32)
     target_link_libraries(sdirstat PRIVATE psapi)
     enable_language(RC)
+    if (MINGW)
+        # Resolve the preprocessor through the MinGW bin directory on PATH.
+        string(APPEND CMAKE_RC_FLAGS " --preprocessor=g++.exe --preprocessor-arg=-E"
+                " --preprocessor-arg=-xc-header --preprocessor-arg=-DRC_INVOKED")
+    endif ()
     target_sources(sdirstat PRIVATE assets/sdirstat.rc)
     target_include_directories(sdirstat PRIVATE
             "${CMAKE_CURRENT_SOURCE_DIR}/assets"
