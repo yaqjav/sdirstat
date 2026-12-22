@@ -14,6 +14,9 @@ qt_add_executable(sdirstat
         src/utils/size_tools.h
         src/scanning/scanner.cpp
         src/scanning/scanner.h
+        src/scanning/filenode.h
+        src/scanning/demo_tree.cpp
+        src/scanning/demo_tree.h
         src/ui/app_menu_bar.cpp
         src/ui/app_menu_bar.h
         src/ui/app_status_bar.cpp
